@@ -48,7 +48,6 @@ namespace Web_Badminton.Models
 
         public DateTime UpdatedAt { get; set; }
 
-        [NotMapped]
         public virtual ICollection<Order> Orders { get; set; }
 
         public User()

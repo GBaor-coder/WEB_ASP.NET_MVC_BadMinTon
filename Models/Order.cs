@@ -51,7 +51,6 @@ namespace Web_Badminton.Models
         [ForeignKey("UserID")]
         public virtual User User { get; set; }
 
-        [NotMapped]
         public virtual ICollection<OrderDetail> OrderDetails { get; set; }
 
         public Order()

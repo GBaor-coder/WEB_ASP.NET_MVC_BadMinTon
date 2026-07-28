@@ -26,7 +26,6 @@ namespace Web_Badminton.Models
         [ForeignKey("CategoryID")]
         public virtual Category Category { get; set; }
 
-        [NotMapped]
         public virtual ICollection<Product> Products { get; set; }
 
         public Brand()

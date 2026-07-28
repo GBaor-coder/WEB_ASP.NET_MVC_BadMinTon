@@ -506,8 +506,8 @@
                 </button>
             </li>
             <li class="nav-item">
-                <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews-pane" type="button" role="tab" onclick="switchTab('reviews')">
-                    <i class="fas fa-comments me-1"></i>Đánh giá (@Model.ReviewList.TotalReviews)
+                <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews-pane" type="button" role="tab">
+                    <i class="fas fa-comments me-1"></i>Đánh giá
                 </button>
             </li>
         </ul>
@@ -559,91 +559,7 @@
 
             <!-- REVIEWS TAB -->
             <div class="tab-pane fade" id="reviews-pane" role="tabpanel">
-                @if (Model.ReviewList.TotalReviews > 0)
-                {
-                    <!-- REVIEW SUMMARY -->
-                    <div class="review-summary">
-                        <div class="avg-rating">
-                            <div class="big-number">@Model.ReviewList.AverageRating.ToString("0.0")</div>
-                            @Html.StarRating(Model.ReviewList.AverageRating)
-                            <div style="font-size:0.85rem;color:#888;margin-top:4px;">@Model.ReviewList.TotalReviews đánh giá</div>
-                        </div>
-                        <div class="rating-bars">
-                            @for (int star = 5; star >= 1; star--)
-                            {
-                                int count = 0;
-                                switch (star)
-                                {
-                                    case 5: count = Model.ReviewList.Rating5Count; break;
-                                    case 4: count = Model.ReviewList.Rating4Count; break;
-                                    case 3: count = Model.ReviewList.Rating3Count; break;
-                                    case 2: count = Model.ReviewList.Rating2Count; break;
-                                    case 1: count = Model.ReviewList.Rating1Count; break;
-                                }
-                                int pct = Model.ReviewList.GetRatingPercentage(star);
-                                <div class="rating-bar-row">
-                                    <span style="min-width:40px;">@star sao</span>
-                                    <div class="bar-track">
-                                        <div class="bar-fill" style="width:@pct%;"></div>
-                                    </div>
-                                    <span class="bar-count">@count</span>
-                                </div>
-                            }
-                        </div>
-                    </div>
-
-                    <!-- REVIEW LIST -->
-                    foreach (var review in Model.ReviewList.Reviews)
-                    {
-                        <div class="review-item">
-                            <div class="d-flex align-items-start gap-3">
-                                <img src="@(string.IsNullOrEmpty(review.UserAvatar) ? "/Content/images/default-avatar.png" : review.UserAvatar)" alt="@review.UserName" class="reviewer-avatar" />
-                                <div class="flex-grow-1">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="reviewer-name">@review.UserName</span>
-                                        <span class="review-date">@review.CreatedDateFormatted</span>
-                                    </div>
-                                    <div class="my-1">@Html.StarRating(review.Rating)</div>
-                                    <div class="review-content">@review.Comment</div>
-                                </div>
-                            </div>
-                        </div>
-                    }
-                }
-                else
-                {
-                    <p style="text-align:center;color:#999;padding:32px 0;">Chưa có đánh giá nào. Hãy là người đầu tiên đánh giá!</p>
-                }
-
-                <!-- ADD REVIEW FORM -->
-                <div class="add-review-form mt-4 pt-4 border-top">
-                    <h6 style="font-weight:700;margin-bottom:16px;">Viết đánh giá của bạn</h6>
-                    @using (Html.BeginForm("AddReview", "Product", FormMethod.Post, new { id = "reviewForm" }))
-                    {
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="ProductId" value="@Model.Product.ProductID" />
-
-                        <div class="mb-3">
-                            <label class="form-label" style="font-size:0.9rem;font-weight:600;">Đánh giá sao <span class="text-danger">*</span></label>
-                            <div class="star-rating-input" id="starRatingInput">
-                                @for (int i = 1; i <= 5; i++)
-                                {
-                                    <i class="far fa-star" data-star="@i" onclick="setRating(@i)"></i>
-                                }
-                            </div>
-                            <input type="hidden" name="Rating" id="ratingValue" value="0" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label" style="font-size:0.9rem;font-weight:600;">Nhận xét <span class="text-danger">*</span></label>
-                            <textarea name="Comment" class="form-control" placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm này..." rows="4" required></textarea>
-                        </div>
-
-                        <button type="submit" class="btn" style="background:var(--primary);color:#fff;border-radius:8px;padding:10px 28px;font-weight:600;">
-                            <i class="fas fa-paper-plane me-1"></i>Gửi đánh giá
-                        </button>
-                    }
-                </div>
+                <p style="text-align:center;color:#999;padding:32px 0;">Chức năng đánh giá hiện chưa khả dụng.</p>
             </div>
         </div>
     </div>

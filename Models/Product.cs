@@ -53,10 +53,8 @@ namespace Web_Badminton.Models
         [ForeignKey("BrandID")]
         public virtual Brand Brand { get; set; }
 
-        [NotMapped]
         public virtual ICollection<ProductImage> ProductImages { get; set; }
 
-        [NotMapped]
         public virtual ICollection<OrderDetail> OrderDetails { get; set; }
 
         public Product()
