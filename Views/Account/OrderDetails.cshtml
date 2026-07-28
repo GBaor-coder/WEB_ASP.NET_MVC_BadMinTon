@@ -1,0 +1,197 @@
+@model Web_Badminton.ViewModels.OrderDetailPageViewModel
+@{
+    ViewBag.Title = "Chi Tiết Đơn Hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var order = Model.Order;
+    string[] statuses = { "pending", "processing", "shipping", "delivered" };
+    string[] statusLabels = { "Chờ xử lý", "Đang xử lý", "Đang giao", "Đã giao" };
+    int currentStatusIndex = Array.IndexOf(statuses, order.OrderStatus);
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Đơn Hàng #@order.OrderID</h2>
+        <a href="@Url.Action("Orders", "Account")" class="btn btn-outline-secondary">Quay lại danh sách</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Order Info -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Thông Tin Đơn Hàng</h5>
+                    <table class="table table-borderless mb-0">
+                        <tr>
+                            <td class="text-muted">Mã đơn hàng:</td>
+                            <td class="fw-bold">#@order.OrderID</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Ngày đặt:</td>
+                            <td>@order.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Trạng thái:</td>
+                            <td>
+                                @{
+                                    string badgeClass = order.OrderStatus switch
+                                    {
+                                        "pending" => "bg-warning text-dark",
+                                        "processing" => "bg-info text-dark",
+                                        "shipping" => "bg-primary",
+                                        "delivered" => "bg-success",
+                                        "cancelled" => "bg-danger",
+                                        _ => "bg-secondary"
+                                    };
+                                    string statusText = order.OrderStatus switch
+                                    {
+                                        "pending" => "Chờ xử lý",
+                                        "processing" => "Đang xử lý",
+                                        "shipping" => "Đang giao",
+                                        "delivered" => "Đã giao",
+                                        "cancelled" => "Đã hủy",
+                                        _ => order.OrderStatus
+                                    };
+                                }
+                                <span class="badge @badgeClass">@statusText</span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Thông Tin Giao Hàng</h5>
+                    <table class="table table-borderless mb-0">
+                        <tr>
+                            <td class="text-muted">Người nhận:</td>
+                            <td>@order.CustomerName</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Điện thoại:</td>
+                            <td>@order.CustomerPhone</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Địa chỉ:</td>
+                            <td>@order.ShippingAddress</td>
+                        </tr>
+                        @if (!string.IsNullOrEmpty(order.Note))
+                        {
+                            <tr>
+                                <td class="text-muted">Ghi chú:</td>
+                                <td>@order.Note</td>
+                            </tr>
+                        }
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Timeline -->
+    @if (order.OrderStatus != "cancelled")
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Tiến Trình Đơn Hàng</h5>
+                <div class="row text-center">
+                    @for (int i = 0; i < statuses.Length; i++)
+                    {
+                        bool isActive = currentStatusIndex >= i;
+                        <div class="col">
+                            <div class="position-relative">
+                                <div class="rounded-circle mx-auto mb-2 d-flex align-items-center justify-content-center @(isActive ? "bg-success" : "bg-light")"
+                                     style="width:40px;height:40px;">
+                                    @if (isActive)
+                                    {
+                                        <i class="bi bi-check-lg text-white"></i>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">@(i + 1)</span>
+                                    }
+                                </div>
+                                <small class="@(isActive ? "fw-bold text-success" : "text-muted")">@statusLabels[i]</small>
+                            </div>
+                        </div>
+                        if (i < statuses.Length - 1)
+                        {
+                            <div class="col-auto d-flex align-items-center px-0" style="margin-top:-20px;">
+                                <div class="border-top border-2 w-100" style="min-width:60px; @(currentStatusIndex > i ? "border-color:#198754;" : "")"></div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Items Table -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Sản Phẩm Trong Đơn</h5>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sản Phẩm</th>
+                            <th class="text-center">Đơn Giá</th>
+                            <th class="text-center">Số Lượng</th>
+                            <th class="text-end">Thành Tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderDetails)
+                        {
+                            <tr>
+                                <td>
+                                    <span>@item.ProductName</span>
+                                </td>
+                                <td class="text-center">@item.UnitPrice.ToString("N0") VNĐ</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end fw-bold">@((item.UnitPrice * item.Quantity).ToString("N0")) VNĐ</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Info -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title">Thông Tin Thanh Toán</h5>
+            <table class="table table-borderless mb-0">
+                <tr>
+                    <td class="text-muted">Phương thức:</td>
+                    <td>
+                        @(order.PaymentMethod == "COD" ? "Thanh toán khi nhận hàng (COD)" : "Chuyển khoản ngân hàng")
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Tạm tính:</td>
+                    <td>@order.TotalAmount.ToString("N0") VNĐ</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Phí vận chuyển:</td>
+                    <td>@order.ShippingFee.ToString("N0") VNĐ</td>
+                </tr>
+                <tr class="border-top">
+                    <td class="fw-bold fs-5">Tổng cộng:</td>
+                    <td class="text-danger fw-bold fs-5">@order.TotalAmount.ToString("N0") VNĐ</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>

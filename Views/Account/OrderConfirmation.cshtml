@@ -1,0 +1,54 @@
+@model Web_Badminton.ViewModels.OrderViewModel
+@{
+    ViewBag.Title = "Đặt Hàng Thành Công";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow text-center">
+                <div class="card-body p-5">
+                    <div class="mb-3">
+                        <i class="bi bi-check-circle-fill text-success" style="font-size:5rem;"></i>
+                    </div>
+                    <h2 class="mb-3">Đặt Hàng Thành Công!</h2>
+                    <p class="text-muted mb-4">Cảm ơn bạn đã mua sắm tại cửa hàng của chúng tôi.</p>
+
+                    <div class="bg-light rounded p-3 mb-4">
+                        <div class="row">
+                            <div class="col-6">
+                                <small class="text-muted d-block">Mã đơn hàng</small>
+                                <span class="fw-bold fs-5">#@Model.OrderID</span>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted d-block">Tổng tiền</small>
+                                <span class="fw-bold fs-5 text-danger">@Model.TotalAmount.ToString("N0") VNĐ</span>
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="row">
+                            <div class="col-6">
+                                <small class="text-muted d-block">Phương thức thanh toán</small>
+                                <span class="fw-bold">@(Model.PaymentMethod == "COD" ? "COD" : "Chuyển khoản")</span>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted d-block">Trạng thái</small>
+                                <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("OrderDetails", "Account", new { id = Model.OrderID })" class="btn btn-outline-primary">
+                            Xem Chi Tiết Đơn Hàng
+                        </a>
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-primary">
+                            Tiếp Tục Mua Sắm
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

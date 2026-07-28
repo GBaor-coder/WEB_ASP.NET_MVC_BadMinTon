@@ -1,0 +1,417 @@
+@model Web_Badminton.ViewModels.CartViewModel
+@using Web_Badminton.Helpers
+
+@{
+    ViewBag.Title = "Giỏ hàng";
+}
+
+<style>
+    :root {
+        --primary: #1C42F3;
+        --primary-hover: #1635c4;
+        --primary-light: rgba(28,66,243,0.08);
+    }
+
+    .breadcrumb-wrap {
+        background: #f5f7ff;
+        padding: 14px 0;
+        margin-bottom: 28px;
+    }
+    .breadcrumb-wrap .breadcrumb {
+        margin-bottom: 0;
+        background: transparent;
+        padding: 0;
+    }
+
+    .cart-page {
+        padding-bottom: 56px;
+    }
+
+    .cart-table {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+    .cart-table thead {
+        background: #f5f7ff;
+    }
+    .cart-table thead th {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #555;
+        padding: 14px 16px;
+        border-bottom: 2px solid #eef;
+        white-space: nowrap;
+    }
+    .cart-table tbody td {
+        padding: 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 0.92rem;
+    }
+    .cart-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .cart-product-img {
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid #eee;
+    }
+    .cart-product-name {
+        font-weight: 600;
+        color: #1a1a1a;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+    .cart-product-name:hover {
+        color: var(--primary);
+    }
+    .cart-product-sku {
+        font-size: 0.78rem;
+        color: #aaa;
+        margin-top: 2px;
+    }
+
+    .cart-qty-wrapper {
+        display: inline-flex;
+        align-items: center;
+        gap: 0;
+    }
+    .cart-qty-wrapper .qty-btn {
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dee2e6;
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 0.9rem;
+        color: #333;
+        transition: background 0.2s;
+    }
+    .cart-qty-wrapper .qty-btn:hover {
+        background: #e9ecef;
+    }
+    .cart-qty-wrapper .qty-input {
+        width: 48px;
+        height: 32px;
+        text-align: center;
+        border: 1px solid #dee2e6;
+        border-left: none;
+        border-right: none;
+        font-size: 0.88rem;
+        font-weight: 600;
+    }
+    .cart-qty-wrapper .qty-input:focus {
+        outline: none;
+    }
+
+    .btn-remove-item {
+        background: none;
+        border: none;
+        color: #ccc;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: color 0.2s;
+        padding: 4px 8px;
+    }
+    .btn-remove-item:hover {
+        color: #e03131;
+    }
+
+    /* Cart summary */
+    .cart-summary {
+        background: #fff;
+        border-radius: 12px;
+        padding: 28px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        position: sticky;
+        top: 100px;
+    }
+    .cart-summary h5 {
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    .cart-summary .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        font-size: 0.92rem;
+    }
+    .cart-summary .summary-row .label {
+        color: #666;
+    }
+    .cart-summary .summary-row .value {
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+    .cart-summary .summary-row.discount .value {
+        color: #2b8a3e;
+    }
+    .cart-summary .summary-divider {
+        border: none;
+        border-top: 2px dashed #eee;
+        margin: 16px 0;
+    }
+    .cart-summary .summary-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    .cart-summary .summary-total .label {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #1a1a1a;
+    }
+    .cart-summary .summary-total .value {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: #e03131;
+    }
+    .cart-summary .btn-checkout {
+        width: 100%;
+        padding: 14px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 1rem;
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        transition: background 0.3s;
+    }
+    .cart-summary .btn-checkout:hover {
+        background: var(--primary-hover);
+    }
+    .cart-summary .btn-checkout:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    .cart-summary .continue-shopping {
+        display: block;
+        text-align: center;
+        margin-top: 12px;
+        font-size: 0.88rem;
+        color: var(--primary);
+        text-decoration: none;
+    }
+    .cart-summary .continue-shopping:hover {
+        text-decoration: underline;
+    }
+
+    /* Empty cart */
+    .empty-cart {
+        text-align: center;
+        padding: 80px 20px;
+    }
+    .empty-cart i {
+        font-size: 4rem;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+    .empty-cart h4 {
+        font-weight: 700;
+        color: #555;
+        margin-bottom: 8px;
+    }
+    .empty-cart p {
+        color: #999;
+        margin-bottom: 24px;
+    }
+    .empty-cart .btn-continue {
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 32px;
+        font-weight: 600;
+        transition: background 0.3s;
+    }
+    .empty-cart .btn-continue:hover {
+        background: var(--primary-hover);
+    }
+
+    .price-original {
+        text-decoration: line-through;
+        color: #bbb;
+        font-size: 0.82rem;
+    }
+</style>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb-wrap">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index","Home")">Trang chủ</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Giỏ hàng</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container cart-page">
+    <h2 style="font-weight:700;font-size:1.5rem;margin-bottom:24px;">
+        <i class="fas fa-shopping-cart me-2" style="color:var(--primary);"></i>Giỏ hàng
+        @if (Model.TotalItems > 0)
+        {
+            <span style="font-size:0.9rem;font-weight:400;color:#888;margin-left:8px;">(@Model.TotalItems sản phẩm)</span>
+        }
+    </h2>
+
+    @if (Model.Items != null && Model.Items.Any())
+    {
+        <div class="row g-4">
+            <!-- CART TABLE -->
+            <div class="col-lg-8">
+                <div class="cart-table">
+                    <table class="table table-borderless mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:80px;"></th>
+                                <th>Tên sản phẩm</th>
+                                <th style="text-align:center;">Đơn giá</th>
+                                <th style="text-align:center;">Số lượng</th>
+                                <th style="text-align:right;">Thành tiền</th>
+                                <th style="text-align:center;width:50px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <a href="@Url.Action("Detail","Product", new { id = item.ProductId })">
+                                            <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/Content/images/default-product.png" : item.ImageUrl)" alt="@item.ProductName" class="cart-product-img">
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("Detail","Product", new { id = item.ProductId })" class="cart-product-name">@item.ProductName</a>
+                                        @if (!string.IsNullOrEmpty(item.SKU))
+                                        {
+                                            <div class="cart-product-sku">SKU: @item.SKU</div>
+                                        }
+                                    </td>
+                                    <td style="text-align:center;">
+                                        @if (item.SalePrice.HasValue && item.SalePrice.Value > 0 && item.SalePrice.Value < item.Price)
+                                        {
+                                            <div>@item.UnitPrice.ToVND()</div>
+                                            <div class="price-original">@item.Price.ToVND()</div>
+                                        }
+                                        else
+                                        {
+                                            <div>@item.Price.ToVND()</div>
+                                        }
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <div class="cart-qty-wrapper justify-content-center">
+                                            <button type="button" class="qty-btn" onclick="updateCartItem(@item.ProductId, @item.Quantity - 1)">-</button>
+                                            <input type="number" class="qty-input" value="@item.Quantity" min="1" max="@item.Stock" onchange="updateCartItem(@item.ProductId, this.value)">
+                                            <button type="button" class="qty-btn" onclick="updateCartItem(@item.ProductId, @item.Quantity + 1)">+</button>
+                                        </div>
+                                    </td>
+                                    <td style="text-align:right;font-weight:600;color:var(--primary);">
+                                        @item.SubTotal.ToVND()
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <button type="button" class="btn-remove-item" onclick="removeCartItem(@item.ProductId)" title="Xóa sản phẩm">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <a href="@Url.Action("Index","Product")" style="font-size:0.88rem;color:var(--primary);text-decoration:none;">
+                        <i class="fas fa-arrow-left me-1"></i>Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+
+            <!-- CART SUMMARY -->
+            <div class="col-lg-4">
+                <div class="cart-summary">
+                    <h5><i class="fas fa-receipt me-2"></i>Tóm tắt đơn hàng</h5>
+
+                    <div class="summary-row">
+                        <span class="label">Tạm tính (@Model.TotalQuantity sản phẩm)</span>
+                        <span class="value">@Model.TotalAmount.ToVND()</span>
+                    </div>
+
+                    @if (Model.TotalSavings > 0)
+                    {
+                        <div class="summary-row discount">
+                            <span class="label">Giảm giá</span>
+                            <span class="value">-@Model.TotalSavings.ToVND()</span>
+                        </div>
+                    }
+
+                    <div class="summary-row">
+                        <span class="label">Phí vận chuyển</span>
+                        <span class="value" style="color:#2b8a3e;">Miễn phí</span>
+                    </div>
+
+                    <hr class="summary-divider" />
+
+                    <div class="summary-total">
+                        <span class="label">Tổng thanh toán</span>
+                        <span class="value">@Model.TotalAmount.ToVND()</span>
+                    </div>
+
+                    <a href="@Url.Action("Index","Checkout")" class="btn btn-checkout">
+                        <i class="fas fa-lock me-2"></i>Thanh toán
+                    </a>
+
+                    <a href="@Url.Action("Index","Product")" class="continue-shopping">
+                        <i class="fas fa-arrow-left me-1"></i>Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- EMPTY CART STATE -->
+        <div class="empty-cart">
+            <i class="fas fa-shopping-cart d-block"></i>
+            <h4>Giỏ hàng trống</h4>
+            <p>Bạn chưa có sản phẩm nào trong giỏ hàng. Hãy khám phá các sản phẩm tuyệt vời của chúng tôi!</p>
+            <a href="@Url.Action("Index","Product")" class="btn btn-continue">
+                <i class="fas fa-shopping-bag me-2"></i>Tiếp tục mua sắm
+            </a>
+        </div>
+    }
+</div>
+
+@section scripts {
+    <script>
+        function updateCartItem(productId, quantity) {
+            quantity = parseInt(quantity);
+            if (quantity < 1) {
+                if (confirm('Bạn có muốn xóa sản phẩm này khỏi giỏ hàng?')) {
+                    removeCartItem(productId);
+                }
+                return;
+            }
+            window.location.href = '@Url.Action("UpdateCart","Cart")?productId=' + productId + '&quantity=' + quantity;
+        }
+
+        function removeCartItem(productId) {
+            if (confirm('Bạn có chắc muốn xóa sản phẩm này khỏi giỏ hàng?')) {
+                window.location.href = '@Url.Action("RemoveFromCart","Cart")?productId=' + productId;
+            }
+        }
+    </script>
+}

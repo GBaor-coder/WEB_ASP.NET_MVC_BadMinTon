@@ -1,0 +1,189 @@
+@model Web_Badminton.ViewModels.AdminProductViewModel
+
+@{
+    ViewBag.Title = "Chi tiết sản phẩm";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0 fw-bold">Chi tiết sản phẩm</h4>
+    <div class="d-flex gap-2">
+        <a href="@Url.Action("Edit", "Product", new { area = "Admin", id = Model.ProductID })" class="btn btn-primary">
+            <i class="fas fa-edit me-1"></i> Chỉnh sửa
+        </a>
+        <a href="@Url.Action("Index", "Product", new { area = "Admin" })" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold"><i class="fas fa-info-circle me-1 text-primary"></i> Thông tin cơ bản</h6>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <td class="text-muted" style="width:180px;">Tên sản phẩm</td>
+                        <td class="fw-semibold">@Model.ProductName</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Danh mục</td>
+                        <td>
+                            <span class="badge bg-light text-dark">
+                                <i class="fas fa-folder me-1"></i> @(Model.CategoryName ?? "Chưa phân loại")
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Thương hiệu</td>
+                        <td>
+                            <span class="badge bg-light text-dark">
+                                <i class="fas fa-tag me-1"></i> @(Model.BrandName ?? "Không có")
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">SKU</td>
+                        <td><code>@(Model.Sku ?? "N/A")</code></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Giá gốc</td>
+                        <td class="fs-5 fw-bold text-primary">@Model.Price.ToString("N0") ₫</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Giá khuyến mãi</td>
+                        <td>
+                            @if (Model.SalePrice.HasValue && Model.SalePrice < Model.Price)
+                            {
+                                var discount = Math.Round((1 - Model.SalePrice.Value / Model.Price) * 100);
+                                <span class="fs-5 fw-bold text-danger">@Model.SalePrice.Value.ToString("N0") ₫</span>
+                                <span class="badge bg-danger ms-2">-@discount%</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Không áp dụng</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Tồn kho</td>
+                        <td>
+                            @if (Model.Quantity <= 0)
+                            {
+                                <span class="badge bg-danger">Hết hàng</span>
+                            }
+                            else if (Model.Quantity <= 10)
+                            {
+                                <span class="badge bg-warning text-dark">Sắp hết (@Model.Quantity)</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Còn hàng (@Model.Quantity)</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Trạng thái</td>
+                        <td>
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Đang bán</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary"><i class="fas fa-eye-slash me-1"></i> Đang ẩn</span>
+                            }
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold"><i class="fas fa-align-left me-1 text-primary"></i> Mô tả</h6>
+            </div>
+            <div class="card-body">
+                <div>
+                    <label class="form-label fw-semibold text-muted small">Mô tả chi tiết</label>
+                    <div class="border rounded p-3 bg-light" style="white-space:pre-wrap;">@(Model.Description ?? "Chưa có mô tả chi tiết")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold"><i class="fas fa-images me-1 text-primary"></i> Hình ảnh sản phẩm</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.ExistingImages != null && Model.ExistingImages.Any())
+                {
+                    <div class="row g-2">
+                        @foreach (var img in Model.ExistingImages)
+                        {
+                            <div class="col-4">
+                                <a href="@img.Url" target="_blank">
+                                    <img src="@img.Url" alt="Product image" class="rounded border w-100" style="height:120px;object-fit:cover;" />
+                                </a>
+                            </div>
+                        }
+                    </div>
+                    <div class="form-text mt-2">Nhấn vào ảnh để xem kích thước đầy đủ.</div>
+                }
+                else
+                {
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-image fa-2x mb-2 d-block"></i>
+                        <p class="mb-0">Chưa có hình ảnh nào</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold"><i class="fas fa-clock me-1 text-primary"></i> Thông tin khác</h6>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless table-sm mb-0">
+                    <tr>
+                        <td class="text-muted" style="width:140px;">ID sản phẩm</td>
+                        <td><code>#@Model.ProductID</code></td>
+                    </tr>
+                    @if (Model.CreatedDate.HasValue)
+                    {
+                        <tr>
+                            <td class="text-muted">Ngày tạo</td>
+                            <td>@Model.CreatedDate.Value.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                    }
+                    @if (Model.UpdatedDate.HasValue)
+                    {
+                        <tr>
+                            <td class="text-muted">Cập nhật cuối</td>
+                            <td>@Model.UpdatedDate.Value.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons Bottom -->
+<div class="d-flex justify-content-between mt-4 mb-5">
+    <a href="@Url.Action("Delete", "Product", new { area = "Admin", id = Model.ProductID })"
+       class="btn btn-outline-danger"
+       onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')">
+        <i class="fas fa-trash me-1"></i> Xóa sản phẩm
+    </a>
+    <a href="@Url.Action("Edit", "Product", new { area = "Admin", id = Model.ProductID })" class="btn btn-primary">
+        <i class="fas fa-edit me-1"></i> Chỉnh sửa
+    </a>
+</div>

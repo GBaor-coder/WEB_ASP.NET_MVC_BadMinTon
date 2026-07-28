@@ -1,0 +1,717 @@
+@model Web_Badminton.ViewModels.ProductDetailViewModel
+@using Web_Badminton.Helpers
+@using Web_Badminton.Extensions
+
+@{
+    ViewBag.Title = Model.Product.ProductName;
+}
+
+<style>
+    :root {
+        --primary: #1C42F3;
+        --primary-hover: #1635c4;
+        --primary-light: rgba(28,66,243,0.08);
+    }
+
+    .breadcrumb-wrap {
+        background: #f5f7ff;
+        padding: 14px 0;
+        margin-bottom: 28px;
+    }
+    .breadcrumb-wrap .breadcrumb {
+        margin-bottom: 0;
+        background: transparent;
+        padding: 0;
+    }
+
+    .product-detail-section {
+        padding-bottom: 48px;
+    }
+
+    .product-gallery .main-img-wrapper {
+        background: #f8f9fa;
+        border-radius: 12px;
+        overflow: hidden;
+        position: relative;
+        aspect-ratio: 1 / 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #eee;
+    }
+    .product-gallery .main-img-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform 0.3s;
+    }
+    .product-gallery .main-img-wrapper:hover img {
+        transform: scale(1.05);
+    }
+    .product-gallery .thumbs-wrapper {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+    }
+    .product-gallery .thumb-item {
+        flex: 0 0 72px;
+        height: 72px;
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: border-color 0.2s;
+        background: #f8f9fa;
+    }
+    .product-gallery .thumb-item:hover,
+    .product-gallery .thumb-item.active {
+        border-color: var(--primary);
+    }
+    .product-gallery .thumb-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .product-info h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 8px;
+    }
+    .product-info .product-rating-summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+        font-size: 0.88rem;
+        color: #888;
+    }
+    .product-info .product-rating-summary .rating-link {
+        color: var(--primary);
+        cursor: pointer;
+    }
+
+    .product-info .price-block {
+        background: #fff8f8;
+        border: 1px solid #ffe0e0;
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+    }
+    .product-info .price-block .current-price {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #e03131;
+    }
+    .product-info .price-block .original-price {
+        font-size: 1rem;
+        color: #aaa;
+        text-decoration: line-through;
+        margin-left: 10px;
+    }
+    .product-info .price-block .discount-badge {
+        background: #e03131;
+        color: #fff;
+        font-size: 0.8rem;
+        padding: 2px 8px;
+        border-radius: 4px;
+        margin-left: 10px;
+        font-weight: 600;
+    }
+
+    .product-info .short-desc {
+        font-size: 0.92rem;
+        color: #666;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+
+    .product-info .info-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        font-size: 0.9rem;
+    }
+    .product-info .info-row .info-label {
+        color: #888;
+        min-width: 90px;
+    }
+    .product-info .info-row .info-value {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .qty-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        margin-bottom: 20px;
+    }
+    .qty-wrapper .qty-btn {
+        width: 40px;
+        height: 40px;
+        border: 1px solid #dee2e6;
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 1.1rem;
+        color: #333;
+        transition: background 0.2s;
+    }
+    .qty-wrapper .qty-btn:hover {
+        background: #e9ecef;
+    }
+    .qty-wrapper .qty-input {
+        width: 60px;
+        height: 40px;
+        text-align: center;
+        border: 1px solid #dee2e6;
+        border-left: none;
+        border-right: none;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+    .qty-wrapper .qty-input:focus {
+        outline: none;
+    }
+
+    .product-info .stock-status {
+        font-size: 0.88rem;
+        margin-bottom: 20px;
+    }
+    .product-info .stock-status.in-stock {
+        color: #2b8a3e;
+    }
+    .product-info .stock-status.out-of-stock {
+        color: #e03131;
+    }
+
+    .product-actions .btn-add-cart {
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 32px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: background 0.3s;
+    }
+    .product-actions .btn-add-cart:hover {
+        background: var(--primary-hover);
+    }
+    .product-actions .btn-buy-now {
+        background: #e03131;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 32px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: background 0.3s;
+    }
+    .product-actions .btn-buy-now:hover {
+        background: #c92a2a;
+    }
+
+    .detail-tabs .nav-tabs .nav-link {
+        font-weight: 600;
+        color: #666;
+        border: none;
+        padding: 12px 20px;
+        border-bottom: 2px solid transparent;
+        transition: all 0.2s;
+    }
+    .detail-tabs .nav-tabs .nav-link.active {
+        color: var(--primary);
+        border-bottom-color: var(--primary);
+        background: transparent;
+    }
+    .detail-tabs .nav-tabs .nav-link:hover {
+        color: var(--primary);
+    }
+
+    .review-summary {
+        display: flex;
+        gap: 40px;
+        align-items: center;
+        margin-bottom: 28px;
+        padding: 24px;
+        background: #f8f9fa;
+        border-radius: 12px;
+    }
+    .review-summary .avg-rating {
+        text-align: center;
+    }
+    .review-summary .avg-rating .big-number {
+        font-size: 3rem;
+        font-weight: 800;
+        color: #1a1a1a;
+        line-height: 1;
+    }
+    .review-summary .rating-bars {
+        flex: 1;
+    }
+    .review-summary .rating-bar-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+        font-size: 0.85rem;
+    }
+    .review-summary .rating-bar-row .bar-track {
+        flex: 1;
+        height: 8px;
+        background: #e9ecef;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    .review-summary .rating-bar-row .bar-fill {
+        height: 100%;
+        background: #ffc107;
+        border-radius: 4px;
+        transition: width 0.5s;
+    }
+    .review-summary .rating-bar-row .bar-count {
+        min-width: 24px;
+        text-align: right;
+        color: #888;
+    }
+
+    .review-item {
+        padding: 20px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .review-item:last-child {
+        border-bottom: none;
+    }
+    .review-item .reviewer-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .review-item .reviewer-name {
+        font-weight: 600;
+        font-size: 0.92rem;
+    }
+    .review-item .review-date {
+        font-size: 0.8rem;
+        color: #aaa;
+    }
+    .review-item .review-content {
+        font-size: 0.92rem;
+        color: #555;
+        line-height: 1.6;
+        margin-top: 8px;
+    }
+
+    .add-review-form .star-rating-input {
+        display: inline-flex;
+        gap: 4px;
+        margin-bottom: 12px;
+    }
+    .add-review-form .star-rating-input i {
+        font-size: 1.4rem;
+        cursor: pointer;
+        color: #ccc;
+        transition: color 0.2s;
+    }
+    .add-review-form .star-rating-input i.active {
+        color: #ffc107;
+    }
+    .add-review-form textarea {
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 12px;
+        font-size: 0.9rem;
+        resize: vertical;
+        min-height: 100px;
+    }
+    .add-review-form textarea:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.12rem rgba(28,66,243,0.12);
+        outline: none;
+    }
+
+    .related-product-card {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #eee;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .related-product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    .related-product-card img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+    }
+</style>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb-wrap">
+    <div class="container">
+        @Html.Breadcrumb(new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem { Text = "Trang chủ", Url = Url.Action("Index","Home") },
+            new BreadcrumbItem { Text = "Sản phẩm", Url = Url.Action("Index","Product") },
+            new BreadcrumbItem { Text = Model.Product.ProductName }
+        })
+    </div>
+</div>
+
+<div class="container product-detail-section">
+    <!-- PRODUCT INFO ROW -->
+    <div class="row g-4 mb-5">
+        <!-- LEFT: IMAGE GALLERY -->
+        <div class="col-lg-6">
+            <div class="product-gallery">
+                <div class="main-img-wrapper" id="mainImageWrapper">
+                    @{
+                        var defaultImg = Model.Images.FirstOrDefault();
+                        string mainImgSrc = defaultImg != null ? defaultImg.ImageUrl : Model.Product.ImageUrl;
+                    }
+                    <img id="mainProductImage" src="@mainImgSrc" alt="@Model.Product.ProductName">
+                </div>
+                @if (Model.Images != null && Model.Images.Count > 1)
+                {
+                    <div class="thumbs-wrapper">
+                        @foreach (var img in Model.Images.OrderBy(i => i.DisplayOrder))
+                        {
+                            <div class="thumb-item @(img == defaultImg ? "active" : "")" onclick="switchImage(this, '@img.ImageUrl')">
+                                <img src="@img.ImageUrl" alt="Thumbnail">
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- RIGHT: PRODUCT INFO -->
+        <div class="col-lg-6">
+            <div class="product-info">
+                <h1>@Model.Product.ProductName</h1>
+
+                <div class="product-rating-summary">
+                    @Html.StarRating(Model.Product.AverageRating)
+                    <span>@Model.Product.AverageRating.ToString("0.0") sao</span>
+                    <span>|</span>
+                    <a href="#reviews-tab" class="rating-link" onclick="switchTab('reviews')">@Model.Product.ReviewCount đánh giá</a>
+                    <span>|</span>
+                    <span>@Model.Product.ViewCount lượt xem</span>
+                </div>
+
+                <!-- PRICE -->
+                @if (Model.Product.IsOnSale)
+                {
+                    <div class="price-block">
+                        <span class="current-price">@Model.Product.SalePrice.ToVND()</span>
+                        <span class="original-price">@Model.Product.Price.ToVND()</span>
+                        <span class="discount-badge">-@Model.Product.DiscountPercent%</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="price-block">
+                        <span class="current-price" style="color:var(--primary);">@Model.Product.Price.ToVND()</span>
+                    </div>
+                }
+
+                <!-- SHORT DESCRIPTION -->
+                @if (!string.IsNullOrEmpty(Model.Product.Description))
+                {
+                    <div class="short-desc">@Model.Product.Description</div>
+                }
+
+                <!-- INFO ROWS -->
+                <div class="info-row">
+                    <span class="info-label">Danh mục:</span>
+                    <a href="@Url.Action("Index","Product", new { categoryId = Model.Product.CategoryID })" class="info-value" style="color:var(--primary);text-decoration:none;">@Model.Product.CategoryName</a>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Thương hiệu:</span>
+                    <a href="@Url.Action("Index","Product", new { brandId = Model.Product.BrandID })" class="info-value" style="color:var(--primary);text-decoration:none;">@Model.Product.BrandName</a>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Mã SP:</span>
+                    <span class="info-value">@(Model.Product.SKU ?? "N/A")</span>
+                </div>
+
+                <!-- STOCK STATUS -->
+                <div class="stock-status @(Model.Product.IsInStock ? "in-stock" : "out-of-stock")">
+                    @if (Model.Product.IsInStock)
+                    {
+                        <i class="fas fa-check-circle me-1"></i>
+                        <span>Còn hàng (@Model.Product.Quantity sản phẩm)</span>
+                    }
+                    else
+                    {
+                        <i class="fas fa-times-circle me-1"></i>
+                        <span>Hết hàng</span>
+                    }
+                </div>
+
+                <!-- QUANTITY -->
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span style="font-size:0.9rem;color:#666;">Số lượng:</span>
+                    <div class="qty-wrapper">
+                        <button type="button" class="qty-btn" onclick="changeQty(-1)">-</button>
+                        <input type="number" class="qty-input" id="quantityInput" value="1" min="1" max="@Model.Product.Quantity">
+                        <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+                    </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="product-actions d-flex gap-3 flex-wrap">
+                    @if (Model.Product.IsInStock)
+                    {
+                        <button type="button" class="btn btn-add-cart" onclick="addToCart(@Model.Product.ProductID)">
+                            <i class="fas fa-shopping-cart me-2"></i>Thêm vào giỏ
+                        </button>
+                        <button type="button" class="btn btn-buy-now" onclick="buyNow(@Model.Product.ProductID)">
+                            <i class="fas fa-bolt me-2"></i>Mua ngay
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-add-cart" disabled style="opacity:0.5;">
+                            <i class="fas fa-shopping-cart me-2"></i>Hết hàng
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="detail-tabs mb-5">
+        <ul class="nav nav-tabs" id="productTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" id="desc-tab" data-bs-toggle="tab" data-bs-target="#desc-pane" type="button" role="tab">
+                    <i class="fas fa-align-left me-1"></i>Mô tả
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="specs-tab" data-bs-toggle="tab" data-bs-target="#specs-pane" type="button" role="tab">
+                    <i class="fas fa-list-ul me-1"></i>Thông số
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews-pane" type="button" role="tab" onclick="switchTab('reviews')">
+                    <i class="fas fa-comments me-1"></i>Đánh giá (@Model.ReviewList.TotalReviews)
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content p-4 border border-top-0 rounded-bottom">
+            <!-- DESCRIPTION TAB -->
+            <div class="tab-pane fade show active" id="desc-pane" role="tabpanel">
+                @if (!string.IsNullOrEmpty(Model.Product.Description))
+                {
+                    @Html.Raw(Model.Product.Description)
+                }
+                else
+                {
+                    <p style="color:#999;text-align:center;padding:40px 0;">Chưa có mô tả chi tiết cho sản phẩm này.</p>
+                }
+            </div>
+
+            <!-- SPECS TAB -->
+            <div class="tab-pane fade" id="specs-pane" role="tabpanel">
+                <table class="table table-bordered" style="font-size:0.9rem;">
+                    <tbody>
+                        <tr>
+                            <td style="width:200px;font-weight:600;background:#f8f9fa;">Tên sản phẩm</td>
+                            <td>@Model.Product.ProductName</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;background:#f8f9fa;">Danh mục</td>
+                            <td>@Model.Product.CategoryName</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;background:#f8f9fa;">Thương hiệu</td>
+                            <td>@Model.Product.BrandName</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;background:#f8f9fa;">Mã sản phẩm</td>
+                            <td>@(Model.Product.SKU ?? "N/A")</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;background:#f8f9fa;">Giá</td>
+                            <td>@Model.Product.DisplayPrice.ToVND()</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;background:#f8f9fa;">Tình trạng</td>
+                            <td>@(Model.Product.IsInStock ? "Còn hàng" : "Hết hàng")</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- REVIEWS TAB -->
+            <div class="tab-pane fade" id="reviews-pane" role="tabpanel">
+                @if (Model.ReviewList.TotalReviews > 0)
+                {
+                    <!-- REVIEW SUMMARY -->
+                    <div class="review-summary">
+                        <div class="avg-rating">
+                            <div class="big-number">@Model.ReviewList.AverageRating.ToString("0.0")</div>
+                            @Html.StarRating(Model.ReviewList.AverageRating)
+                            <div style="font-size:0.85rem;color:#888;margin-top:4px;">@Model.ReviewList.TotalReviews đánh giá</div>
+                        </div>
+                        <div class="rating-bars">
+                            @for (int star = 5; star >= 1; star--)
+                            {
+                                int count = 0;
+                                switch (star)
+                                {
+                                    case 5: count = Model.ReviewList.Rating5Count; break;
+                                    case 4: count = Model.ReviewList.Rating4Count; break;
+                                    case 3: count = Model.ReviewList.Rating3Count; break;
+                                    case 2: count = Model.ReviewList.Rating2Count; break;
+                                    case 1: count = Model.ReviewList.Rating1Count; break;
+                                }
+                                int pct = Model.ReviewList.GetRatingPercentage(star);
+                                <div class="rating-bar-row">
+                                    <span style="min-width:40px;">@star sao</span>
+                                    <div class="bar-track">
+                                        <div class="bar-fill" style="width:@pct%;"></div>
+                                    </div>
+                                    <span class="bar-count">@count</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- REVIEW LIST -->
+                    foreach (var review in Model.ReviewList.Reviews)
+                    {
+                        <div class="review-item">
+                            <div class="d-flex align-items-start gap-3">
+                                <img src="@(string.IsNullOrEmpty(review.UserAvatar) ? "/Content/images/default-avatar.png" : review.UserAvatar)" alt="@review.UserName" class="reviewer-avatar" />
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="reviewer-name">@review.UserName</span>
+                                        <span class="review-date">@review.CreatedDateFormatted</span>
+                                    </div>
+                                    <div class="my-1">@Html.StarRating(review.Rating)</div>
+                                    <div class="review-content">@review.Comment</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p style="text-align:center;color:#999;padding:32px 0;">Chưa có đánh giá nào. Hãy là người đầu tiên đánh giá!</p>
+                }
+
+                <!-- ADD REVIEW FORM -->
+                <div class="add-review-form mt-4 pt-4 border-top">
+                    <h6 style="font-weight:700;margin-bottom:16px;">Viết đánh giá của bạn</h6>
+                    @using (Html.BeginForm("AddReview", "Product", FormMethod.Post, new { id = "reviewForm" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ProductId" value="@Model.Product.ProductID" />
+
+                        <div class="mb-3">
+                            <label class="form-label" style="font-size:0.9rem;font-weight:600;">Đánh giá sao <span class="text-danger">*</span></label>
+                            <div class="star-rating-input" id="starRatingInput">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="far fa-star" data-star="@i" onclick="setRating(@i)"></i>
+                                }
+                            </div>
+                            <input type="hidden" name="Rating" id="ratingValue" value="0" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" style="font-size:0.9rem;font-weight:600;">Nhận xét <span class="text-danger">*</span></label>
+                            <textarea name="Comment" class="form-control" placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm này..." rows="4" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn" style="background:var(--primary);color:#fff;border-radius:8px;padding:10px 28px;font-weight:600;">
+                            <i class="fas fa-paper-plane me-1"></i>Gửi đánh giá
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RELATED PRODUCTS -->
+    @if (Model.RelatedProducts != null && Model.RelatedProducts.Any())
+    {
+        <div class="mb-4">
+            <div class="section-title" style="text-align:left;margin-bottom:24px;">
+                <h2 style="font-size:1.35rem;">Sản Phẩm Liên Quan</h2>
+                <div class="line" style="margin:0;"></div>
+            </div>
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
+                @foreach (var product in Model.RelatedProducts)
+                {
+                    @Html.ProductCard(product)
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section scripts {
+    <script>
+        function switchImage(thumb, src) {
+            document.getElementById('mainProductImage').src = src;
+            document.querySelectorAll('.thumb-item').forEach(function (t) { t.classList.remove('active'); });
+            thumb.classList.add('active');
+        }
+
+        function changeQty(delta) {
+            var input = document.getElementById('quantityInput');
+            var val = parseInt(input.value) || 1;
+            var max = parseInt(input.getAttribute('max')) || 999;
+            val = Math.min(Math.max(1, val + delta), max);
+            input.value = val;
+        }
+
+        function setRating(star) {
+            document.getElementById('ratingValue').value = star;
+            var icons = document.querySelectorAll('#starRatingInput i');
+            icons.forEach(function (icon, index) {
+                if (index < star) {
+                    icon.classList.remove('far');
+                    icon.classList.add('fas', 'active');
+                } else {
+                    icon.classList.remove('fas', 'active');
+                    icon.classList.add('far');
+                }
+            });
+        }
+
+        function switchTab(tab) {
+            var trigger = document.getElementById(tab + '-tab');
+            if (trigger) {
+                var bsTab = new bootstrap.Tab(trigger);
+                bsTab.show();
+            }
+        }
+
+        function addToCart(productId) {
+            var qty = document.getElementById('quantityInput').value;
+            window.location.href = '@Url.Action("AddToCart","Cart")?productId=' + productId + '&quantity=' + qty;
+        }
+
+        function buyNow(productId) {
+            var qty = document.getElementById('quantityInput').value;
+            window.location.href = '@Url.Action("BuyNow","Cart")?productId=' + productId + '&quantity=' + qty;
+        }
+    </script>
+}

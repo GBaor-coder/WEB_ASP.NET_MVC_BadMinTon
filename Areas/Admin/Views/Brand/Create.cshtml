@@ -1,0 +1,82 @@
+@model Web_Badminton.ViewModels.AdminBrandViewModel
+@{
+    ViewBag.Title = "Thêm thương hiệu";
+    ViewBag.CurrentMenu = "Brands";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="page-title mb-1">Thêm thương hiệu mới</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb breadcrumb-custom">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Dashboard")">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Index")">Thương hiệu</a></li>
+                <li class="breadcrumb-item active">Thêm mới</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="card" style="border:none; border-radius:12px; box-shadow:0 2px 12px rgba(0,0,0,0.06);">
+    <div class="card-body">
+        @using (Html.BeginForm("Create", "Brand", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+            <div class="row g-4">
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.BrandName, new { @class = "form-label fw-semibold" })
+                        @Html.TextBoxFor(m => m.BrandName, new { @class = "form-control", placeholder = "Nhập tên thương hiệu" })
+                        @Html.ValidationMessageFor(m => m.BrandName, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.CategoryID, new { @class = "form-label fw-semibold" })
+                        @Html.DropDownListFor(m => m.CategoryID, Model.CategoryList, "-- Chọn danh mục --", new { @class = "form-select" })
+                        @Html.ValidationMessageFor(m => m.CategoryID, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input" })
+                            @Html.LabelFor(m => m.IsActive, "Kích hoạt", new { @class = "form-check-label fw-semibold" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white"><h6 class="mb-0 fw-bold">Logo</h6></div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Ảnh logo</label>
+                                <input type="file" name="logoFile" id="logoFile" class="form-control" accept="image/*" />
+                                <div class="mt-2">
+                                    <img id="logoPreview" src="" alt="" class="rounded d-none" style="max-width:200px;max-height:200px;object-fit:cover;" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check-lg me-1"></i>Thêm thương hiệu</button>
+                        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Hủy</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+        $(document).ready(function () {
+            $('#logoFile').change(function (e) {
+                var reader = new FileReader();
+                reader.onload = function (event) {
+                    $('#logoPreview').attr('src', event.target.result).removeClass('d-none');
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            });
+        });
+    </script>
+}

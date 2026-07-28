@@ -1,0 +1,77 @@
+@model Web_Badminton.ViewModels.GuideDetailViewModel
+@{
+    ViewBag.Title = Model.Guide.Title;
+}
+
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="@Url.Action("Guides", "Home")">Hướng Dẫn</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Guide.Title</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-lg-8">
+        <article>
+            <div class="d-flex align-items-center gap-2 mb-3">
+                @if (!string.IsNullOrEmpty(Model.Guide.CategoryName))
+                {
+                    <span class="badge bg-info text-dark fs-6">@Model.Guide.CategoryName</span>
+                }
+            </div>
+
+            <h1 class="h2 mb-3">@Model.Guide.Title</h1>
+
+            <div class="d-flex align-items-center text-muted small mb-4 gap-3">
+                <span><i class="bi bi-calendar me-1"></i>@Model.Guide.CreatedAt.ToString("dd/MM/yyyy")</span>
+            </div>
+
+            <div class="guide-content fs-5 lh-lg">
+                @Html.Raw(Model.Guide.Content)
+            </div>
+        </article>
+
+        <hr class="my-5" />
+
+        @if (Model.RelatedGuides != null && Model.RelatedGuides.Any())
+        {
+            <h3 class="h4 mb-3">Hướng Dẫn Liên Quan</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-3">
+                @foreach (var related in Model.RelatedGuides)
+                {
+                    <div class="col">
+                        <div class="card h-100 shadow-sm">
+                            <a href="@Url.Action("GuideDetail", "Home", new { id = related.GuideContentID })">
+                                <img src="/Content/images/no-image.png" class="card-img-top" alt="@related.Title" style="height:140px; object-fit:cover;" />
+                            </a>
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <a href="@Url.Action("GuideDetail", "Home", new { id = related.GuideContentID })" class="text-decoration-none text-dark">@related.Title</a>
+                                </h6>
+                                <small class="text-muted"><i class="bi bi-calendar me-1"></i>@related.CreatedAt.ToString("dd/MM/yyyy")</small>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm sticky-top" style="top:80px;">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Thông Tin Bài Viết</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><strong>Ngày đăng:</strong> @Model.Guide.CreatedAt.ToString("dd/MM/yyyy")</li>
+                    @if (!string.IsNullOrEmpty(Model.Guide.CategoryName))
+                    {
+                        <li class="mb-2"><strong>Danh mục:</strong> <span class="badge bg-info text-dark">@Model.Guide.CategoryName</span></li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

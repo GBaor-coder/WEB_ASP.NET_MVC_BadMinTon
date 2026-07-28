@@ -1,0 +1,157 @@
+@model Web_Badminton.ViewModels.ContactViewModel
+@{
+    ViewBag.Title = "Liên Hệ";
+}
+
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Liên Hệ</li>
+    </ol>
+</nav>
+
+<div class="row g-5">
+    <div class="col-lg-7">
+        <h2 class="h3 mb-4">Gửi Tin Nhắn Cho Chúng Tôi</h2>
+
+        @if (ViewBag.SuccessMessage != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @ViewBag.SuccessMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @ViewBag.ErrorMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+
+        <form method="post" action="@Url.Action("ContactPage", "Home")" class="needs-validation" novalidate>
+            @Html.AntiForgeryToken()
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="FullName" class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="FullName" name="FullName" value="@Model?.FullName" required placeholder="Nhập họ và tên" />
+                    <div class="invalid-feedback">Vui lòng nhập họ và tên.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="Email" class="form-label">Email <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control" id="Email" name="Email" value="@Model?.Email" required placeholder="example@email.com" />
+                    <div class="invalid-feedback">Vui lòng nhập địa chỉ email hợp lệ.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="Phone" class="form-label">Số điện thoại</label>
+                    <input type="tel" class="form-control" id="Phone" name="Phone" value="@Model?.Phone" placeholder="0912 345 678" />
+                </div>
+
+                <div class="col-md-6">
+                    <label for="Subject" class="form-label">Chủ đề <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="Subject" name="Subject" value="@Model?.Subject" required placeholder="Nhập chủ đề" />
+                    <div class="invalid-feedback">Vui lòng nhập chủ đề.</div>
+                </div>
+
+                <div class="col-12">
+                    <label for="MessageContent" class="form-label">Nội dung tin nhắn <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="MessageContent" name="MessageContent" rows="6" required placeholder="Nhập nội dung tin nhắn...">@Model?.MessageContent</textarea>
+                    <div class="invalid-feedback">Vui lòng nhập nội dung tin nhắn.</div>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary btn-lg px-5">
+                        <i class="bi bi-send me-2"></i>Gửi Tin Nhắn
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-lg-5">
+        <h2 class="h3 mb-4">Thông Tin Liên Hệ</h2>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="d-flex align-items-start mb-4">
+                        <div class="flex-shrink-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px; height:48px;">
+                            <i class="bi bi-geo-alt-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Địa chỉ</h6>
+                            <p class="text-muted mb-0">123 Đường Cầu Lông, Quận 1, TP. Hồ Chí Minh</p>
+                        </div>
+                    </li>
+
+                    <li class="d-flex align-items-start mb-4">
+                        <div class="flex-shrink-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px; height:48px;">
+                            <i class="bi bi-telephone-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Điện thoại</h6>
+                            <p class="text-muted mb-0">0912 345 678</p>
+                        </div>
+                    </li>
+
+                    <li class="d-flex align-items-start mb-4">
+                        <div class="flex-shrink-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px; height:48px;">
+                            <i class="bi bi-envelope-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Email</h6>
+                            <p class="text-muted mb-0">contact@badmintonshop.vn</p>
+                        </div>
+                    </li>
+
+                    <li class="d-flex align-items-start">
+                        <div class="flex-shrink-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px; height:48px;">
+                            <i class="bi bi-clock-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Giờ làm việc</h6>
+                            <p class="text-muted mb-0">Thứ 2 - Thứ 7: 8:00 - 21:00<br />Chủ nhật: 9:00 - 18:00</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0"><i class="bi bi-map me-2"></i>Bản Đồ</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="bg-light d-flex align-items-center justify-content-center" style="height:250px;">
+                    <div class="text-center text-muted">
+                        <i class="bi bi-geo-alt fs-1"></i>
+                        <p class="mt-2 mb-0">Bản đồ Google Maps</p>
+                        <small>Sẽ được cập nhật sớm</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        (function () {
+            'use strict';
+            var forms = document.querySelectorAll('.needs-validation');
+            Array.prototype.slice.call(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
+    </script>
+}

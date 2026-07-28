@@ -1,0 +1,114 @@
+@model Web_Badminton.ViewModels.AdminPostViewModel
+@{
+    ViewBag.Title = "Chỉnh sửa tin tức";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Chỉnh sửa tin tức</h4>
+    <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i>Quay lại
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                @using (Html.BeginForm("Edit", "News", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.PostID)
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tiêu đề <span class="text-danger">*</span></label>
+                        @Html.TextBoxFor(m => m.Title, new { @class = "form-control", placeholder = "Nhập tiêu đề tin tức" })
+                        @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tóm tắt</label>
+                        @Html.TextAreaFor(m => m.Excerpt, new { @class = "form-control", rows = "3", placeholder = "Nhập tóm tắt tin tức" })
+                        @Html.ValidationMessageFor(m => m.Excerpt, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nội dung <span class="text-danger">*</span></label>
+                        @Html.TextAreaFor(m => m.Content, new { @class = "form-control", rows = "12", placeholder = "Nhập nội dung tin tức" })
+                        @Html.ValidationMessageFor(m => m.Content, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Tác giả (ID)</label>
+                            @Html.TextBoxFor(m => m.AuthorID, new { @class = "form-control", type = "number", placeholder = "Nhập ID tác giả" })
+                            @Html.ValidationMessageFor(m => m.AuthorID, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check form-switch">
+                                @Html.CheckBoxFor(m => m.Featured, new { @class = "form-check-input", role = "switch" })
+                                <label class="form-check-label fw-semibold">Nổi bật</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Hình ảnh</label>
+                        <input type="file" name="ImageFile" class="form-control" accept="image/*" id="imageInput" />
+                        <div class="form-text">Để trống nếu không thay đổi hình ảnh.</div>
+                        <div class="mt-2">
+                            @if (!string.IsNullOrEmpty(Model.Thumbnail))
+                            {
+                                <img src="@Model.Thumbnail" alt="Ảnh hiện tại" class="rounded mb-2" style="max-width:200px;max-height:150px;object-fit:cover;" />
+                                <div class="form-text">Ảnh hiện tại</div>
+                            }
+                            <img id="imagePreview" src="#" alt="Xem trước" class="rounded d-none mt-2" style="max-width:200px;max-height:150px;object-fit:cover;" />
+                        </div>
+                    </div>
+
+                    <hr />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Lưu thay đổi
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i>Hủy
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        document.getElementById('imageInput').addEventListener('change', function (e) {
+            var preview = document.getElementById('imagePreview');
+            if (e.target.files && e.target.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    preview.src = ev.target.result;
+                    preview.classList.remove('d-none');
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            } else {
+                preview.classList.add('d-none');
+            }
+        });
+    </script>
+}

@@ -1,0 +1,174 @@
+@model Web_Badminton.ViewModels.CheckoutViewModel
+@{
+    ViewBag.Title = "Thanh Toán";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <h2 class="mb-4">Thanh Toán</h2>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @using (Html.BeginForm("Checkout", "Account", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="row">
+            <!-- Left: Shipping & Payment -->
+            <div class="col-lg-7 mb-4">
+                <!-- Shipping Information -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="bi bi-truck me-2"></i>Thông Tin Giao Hàng
+                        </h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                @Html.LabelFor(m => m.FullName, "Họ và tên", new { @class = "form-label" })
+                                @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", placeholder = "Nguyễn Văn A" })
+                                @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                @Html.LabelFor(m => m.Phone, "Số điện thoại", new { @class = "form-label" })
+                                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", placeholder = "0912 345 678" })
+                                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.Email, "Email", new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "example@email.com", type = "email" })
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.Address, "Địa chỉ giao hàng", new { @class = "form-label" })
+                            @Html.TextAreaFor(m => m.Address, new { @class = "form-control", rows = "3", placeholder = "Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố" })
+                            @Html.ValidationMessageFor(m => m.Address, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="bi bi-credit-card me-2"></i>Phương Thức Thanh Toán
+                        </h5>
+
+                        <div class="form-check mb-2 p-0">
+                            <div class="border rounded p-3 mb-2 @(Model.PaymentMethod == "COD" ? "border-primary bg-light" : "")">
+                                <input class="form-check-input" type="radio" name="PaymentMethod" id="paymentCOD" value="COD"
+                                       @(Model.PaymentMethod == "COD" || string.IsNullOrEmpty(Model.PaymentMethod) ? "checked" : "") />
+                                <label class="form-check-label fw-bold ms-2" for="paymentCOD">
+                                    <i class="bi bi-cash-stack me-1"></i>Thanh toán khi nhận hàng (COD)
+                                </label>
+                                <p class="text-muted small mb-0 ms-4">Bạn sẽ thanh toán bằng tiền mặt khi nhận hàng.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-2 p-0">
+                            <div class="border rounded p-3 @(Model.PaymentMethod == "bank" ? "border-primary bg-light" : "")">
+                                <input class="form-check-input" type="radio" name="PaymentMethod" id="paymentBank" value="bank"
+                                       @(Model.PaymentMethod == "bank" ? "checked" : "") />
+                                <label class="form-check-label fw-bold ms-2" for="paymentBank">
+                                    <i class="bi bi-bank me-1"></i>Chuyển khoản ngân hàng
+                                </label>
+                                <p class="text-muted small mb-0 ms-4">Chuyển khoản theo thông tin我们会 hiển thị sau khi đặt hàng.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Note -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="bi bi-sticky me-2"></i>Ghi Chú
+                        </h5>
+                        @Html.TextAreaFor(m => m.Note, new { @class = "form-control", rows = "3", placeholder = "Ghi chú cho đơn hàng (không bắt buộc)..." })
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Order Summary -->
+            <div class="col-lg-5">
+                <div class="card shadow-sm" style="position:sticky;top:90px;">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Đơn Hàng Của Bạn</h5>
+
+                        @if (Model.Items != null && Model.Items.Any())
+                        {
+                            foreach (var item in Model.Items)
+                            {
+                                <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                                    <div class="position-relative me-3">
+                                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                        {
+                                            <img src="@item.ImageUrl" alt="@item.ProductName" class="rounded" style="width:60px;height:60px;object-fit:cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width:60px;height:60px;">
+                                                <i class="bi bi-image text-muted"></i>
+                                            </div>
+                                        }
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary">
+                                            @item.Quantity
+                                        </span>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <p class="mb-0 fw-bold small">@item.ProductName</p>
+                                        @if (!string.IsNullOrEmpty(item.Variant))
+                                        {
+                                            <small class="text-muted">@item.Variant</small>
+                                        }
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="fw-bold">@((item.Price * item.Quantity).ToString("N0")) VNĐ</span>
+                                    </div>
+                                </div>
+                            }
+                        }
+
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Tạm tính:</span>
+                                <span>@Model.Subtotal.ToString("N0") VNĐ</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Phí vận chuyển:</span>
+                                <span>@(Model.ShippingFee > 0 ? Model.ShippingFee.ToString("N0") + " VNĐ" : "Miễn phí")</span>
+                            </div>
+                            <hr />
+                            <div class="d-flex justify-content-between">
+                                <span class="fw-bold fs-5">Tổng cộng:</span>
+                                <span class="text-danger fw-bold fs-5">@Model.GrandTotal.ToString("N0") VNĐ</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 mt-4 py-2 fs-5">
+                            <i class="bi bi-bag-check me-2"></i>Đặt Hàng
+                        </button>
+
+                        <p class="text-center text-muted small mt-3">
+                            Bằng việc đặt hàng, bạn đồng ý với điều khoản sử dụng của chúng tôi.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

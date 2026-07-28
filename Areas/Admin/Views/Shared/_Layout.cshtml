@@ -1,0 +1,338 @@
+@{
+    Layout = null;
+    var controller = ViewContext.RouteData.Values["controller"].ToString();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Admin Badminton Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --navbar-height: 56px;
+            --sidebar-bg: #1a1d21;
+            --sidebar-hover: #2d3136;
+            --sidebar-active: #0d6efd;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            min-height: 100vh;
+        }
+        .admin-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background-color: var(--sidebar-bg);
+            color: #fff;
+            z-index: 1040;
+            transition: all 0.3s ease;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .admin-sidebar.collapsed {
+            transform: translateX(calc(-1 * var(--sidebar-width)));
+        }
+        .sidebar-brand {
+            padding: 16px 20px;
+            font-size: 18px;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #fff;
+        }
+        .sidebar-brand i {
+            font-size: 24px;
+            color: var(--sidebar-active);
+        }
+        .sidebar-nav {
+            list-style: none;
+            margin: 0;
+            padding: 8px 0;
+        }
+        .sidebar-nav .nav-item {
+            margin: 2px 8px;
+        }
+        .sidebar-nav .nav-link {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .sidebar-nav .nav-link:hover {
+            background-color: var(--sidebar-hover);
+            color: #fff;
+        }
+        .sidebar-nav .nav-link.active {
+            background-color: var(--sidebar-active);
+            color: #fff;
+            font-weight: 600;
+        }
+        .sidebar-nav .nav-link i {
+            font-size: 16px;
+            width: 22px;
+            text-align: center;
+        }
+        .sidebar-nav .nav-section {
+            padding: 12px 14px 6px;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .admin-navbar {
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            height: var(--navbar-height);
+            background: #fff;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 1030;
+            transition: all 0.3s ease;
+        }
+        .admin-navbar.expanded {
+            left: 0;
+        }
+        .admin-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--navbar-height);
+            padding: 24px;
+            min-height: calc(100vh - var(--navbar-height));
+            transition: all 0.3s ease;
+        }
+        .admin-content.expanded {
+            margin-left: 0;
+        }
+        .page-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+        }
+        .stat-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        .stat-card .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .stat-card .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+        .stat-card .stat-label {
+            font-size: 13px;
+            color: #6c757d;
+        }
+        .badge-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .table-container {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            padding: 20px;
+        }
+        @@media (max-width: 768px) {
+            .admin-sidebar {
+                transform: translateX(calc(-1 * var(--sidebar-width)));
+            }
+            .admin-sidebar.show {
+                transform: translateX(0);
+            }
+            .admin-navbar {
+                left: 0;
+            }
+            .admin-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <aside class="admin-sidebar" id="adminSidebar">
+        <a href="@Url.Action("Index", "Dashboard")" class="sidebar-brand">
+            <i class="fas fa-badminton"></i>
+            Badminton Shop
+        </a>
+        <ul class="sidebar-nav">
+            <li class="nav-section">Tổng quan</li>
+            <li class="nav-item">
+                <a class="nav-link @(controller == "Dashboard" ? "active" : "")" href="@Url.Action("Index", "Dashboard")">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-section">Quản lý</li>
+            <li class="nav-item">
+                <a class="nav-link @(controller == "Product" ? "active" : "")" href="@Url.Action("Index", "Product")">
+                    <i class="fas fa-box"></i>
+                    <span>Sản phẩm</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(controller == "Category" ? "active" : "")" href="@Url.Action("Index", "Category")">
+                    <i class="fas fa-tags"></i>
+                    <span>Danh mục</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(controller == "Brand" ? "active" : "")" href="@Url.Action("Index", "Brand")">
+                    <i class="fas fa-award"></i>
+                    <span>Thương hiệu</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(controller == "Order" ? "active" : "")" href="@Url.Action("Index", "Order")">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Đơn hàng</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(controller == "User" ? "active" : "")" href="@Url.Action("Index", "User")">
+                    <i class="fas fa-users"></i>
+                    <span>Khách hàng</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(controller == "Review" ? "active" : "")" href="@Url.Action("Index", "Review")">
+                    <i class="fas fa-star"></i>
+                    <span>Đánh giá</span>
+                </a>
+            </li>
+            <li class="nav-section">Nội dung</li>
+            <li class="nav-item">
+                <a class="nav-link @(controller == "News" ? "active" : "")" href="@Url.Action("Index", "News")">
+                    <i class="fas fa-newspaper"></i>
+                    <span>Tin tức</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(controller == "Guide" ? "active" : "")" href="@Url.Action("Index", "Guide")">
+                    <i class="fas fa-book"></i>
+                    <span>Hướng dẫn</span>
+                </a>
+            </li>
+            <li class="nav-section">Hệ thống</li>
+            <li class="nav-item">
+                <a class="nav-link @(controller == "Contact" ? "active" : "")" href="@Url.Action("Index", "Contact")">
+                    <i class="fas fa-envelope"></i>
+                    <span>Liên hệ</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(controller == "User" ? "active" : "")" href="@Url.Action("Index", "User")">
+                    <i class="fas fa-user-cog"></i>
+                    <span>Tài khoản</span>
+                </a>
+            </li>
+            <li class="nav-section">Khác</li>
+            <li class="nav-item">
+                <a class="nav-link" href="/" target="_blank">
+                    <i class="fas fa-globe"></i>
+                    <span>Xem trang chủ</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-danger" href="@Url.Action("Logout", "Account")">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Đăng xuất</span>
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <nav class="admin-navbar" id="adminNavbar">
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-sm btn-outline-secondary" id="toggleSidebar" type="button">
+                <i class="fas fa-bars fs-5"></i>
+            </button>
+            <span class="page-title mb-0">@ViewBag.Title</span>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <div class="dropdown">
+                <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="fas fa-user-circle fs-4 text-secondary me-2"></i>
+                    <span class="text-dark fw-semibold">@(Session["AdminFullName"] ?? "Admin")</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="@Url.Action("Index", "User")"><i class="fas fa-user-cog me-2"></i>Tài khoản</a></li>
+                    <li><hr class="dropdown-divider" /></li>
+                    <li><a class="dropdown-item text-danger" href="@Url.Action("Logout", "Account")"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="admin-content" id="adminContent">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @RenderBody()
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('toggleSidebar').addEventListener('click', function () {
+            var sidebar = document.getElementById('adminSidebar');
+            var navbar = document.getElementById('adminNavbar');
+            var content = document.getElementById('adminContent');
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle('show');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                navbar.classList.toggle('expanded');
+                content.classList.toggle('expanded');
+            }
+        });
+    </script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,394 @@
+@model Web_Badminton.ViewModels.ProductListViewModel
+@using Web_Badminton.Helpers
+@using Web_Badminton.Extensions
+
+@{
+    ViewBag.Title = !string.IsNullOrEmpty(Model.SearchKeyword)
+        ? "Kết quả tìm kiếm: " + Model.SearchKeyword
+        : "Sản Phẩm";
+}
+
+<style>
+    :root {
+        --primary: #1C42F3;
+        --primary-hover: #1635c4;
+        --primary-light: rgba(28,66,243,0.08);
+    }
+
+    .product-listing {
+        padding: 32px 0 56px;
+    }
+    .breadcrumb-wrap {
+        background: #f5f7ff;
+        padding: 14px 0;
+        margin-bottom: 28px;
+    }
+    .breadcrumb-wrap .breadcrumb {
+        margin-bottom: 0;
+        background: transparent;
+        padding: 0;
+    }
+
+    .sidebar-filter {
+        background: #fff;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        margin-bottom: 24px;
+    }
+    .sidebar-filter h6 {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: #1a1a1a;
+        margin-bottom: 14px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #eee;
+    }
+    .sidebar-filter .filter-group {
+        margin-bottom: 22px;
+    }
+    .sidebar-filter .filter-group:last-child {
+        margin-bottom: 0;
+    }
+    .sidebar-filter .form-check {
+        margin-bottom: 8px;
+    }
+    .sidebar-filter .form-check-label {
+        font-size: 0.88rem;
+        color: #555;
+    }
+    .sidebar-filter .form-check-input:checked {
+        background-color: var(--primary);
+        border-color: var(--primary);
+    }
+    .sidebar-filter .form-check-input:focus {
+        box-shadow: 0 0 0 0.15rem rgba(28,66,243,0.25);
+        border-color: var(--primary);
+    }
+
+    .price-range-inputs input {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 0.88rem;
+        width: 100%;
+    }
+    .price-range-inputs input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.12rem rgba(28,66,243,0.15);
+        outline: none;
+    }
+
+    .rating-filter-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        padding: 4px 0;
+    }
+    .rating-filter-item .star-icons {
+        color: #ffc107;
+        font-size: 0.85rem;
+    }
+
+    .sort-bar {
+        background: #fff;
+        border-radius: 12px;
+        padding: 14px 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+    .sort-bar .result-count {
+        font-size: 0.92rem;
+        color: #666;
+    }
+    .sort-bar .result-count strong {
+        color: var(--primary);
+    }
+    .sort-bar .sort-select {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-size: 0.88rem;
+        background: #fff;
+        cursor: pointer;
+    }
+    .sort-bar .sort-select:focus {
+        border-color: var(--primary);
+        outline: none;
+    }
+
+    .search-keyword-banner {
+        background: var(--primary-light);
+        border: 1px solid rgba(28,66,243,0.15);
+        border-radius: 10px;
+        padding: 16px 24px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .search-keyword-banner i {
+        font-size: 1.2rem;
+        color: var(--primary);
+    }
+    .search-keyword-banner span {
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+
+    .no-products {
+        text-align: center;
+        padding: 80px 20px;
+        color: #999;
+    }
+    .no-products i {
+        font-size: 3rem;
+        margin-bottom: 16px;
+        color: #ccc;
+    }
+    .no-products h5 {
+        color: #555;
+        margin-bottom: 8px;
+    }
+
+    .btn-filter-toggle {
+        display: none;
+    }
+
+    @@media (max-width: 991px) {
+        .btn-filter-toggle {
+            display: inline-flex;
+        }
+        .sidebar-filter {
+            display: none;
+        }
+        .sidebar-filter.show {
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 300px;
+            height: 100vh;
+            z-index: 1050;
+            overflow-y: auto;
+            border-radius: 0;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+        }
+        .filter-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 1040;
+        }
+        .filter-overlay.show {
+            display: block;
+        }
+    }
+</style>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb-wrap">
+    <div class="container">
+        @Html.Breadcrumb(new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem { Text = "Trang chủ", Url = Url.Action("Index","Home") },
+            new BreadcrumbItem { Text = "Sản phẩm" }
+        })
+    </div>
+</div>
+
+<!-- FILTER OVERLAY (mobile) -->
+<div class="filter-overlay" id="filterOverlay" onclick="toggleSidebar()"></div>
+
+<div class="container product-listing">
+    <!-- SEARCH KEYWORD BANNER -->
+    @if (!string.IsNullOrEmpty(Model.SearchKeyword))
+    {
+        <div class="search-keyword-banner">
+            <i class="fas fa-search"></i>
+            <div>
+                Kết quả tìm kiếm cho: <span>"@Model.SearchKeyword"</span>
+                <div style="font-size:0.82rem;color:#888;">Tìm thấy @Model.Products.Count sản phẩm</div>
+            </div>
+        </div>
+    }
+
+    <!-- MOBILE FILTER TOGGLE -->
+    <button class="btn btn-outline-secondary btn-filter-toggle mb-3" onclick="toggleSidebar()">
+        <i class="fas fa-sliders-h me-2"></i>Bộ lọc
+    </button>
+
+    <div class="row">
+        <!-- SIDEBAR -->
+        <div class="col-lg-3">
+            <form method="get" action="@Url.Action("Index","Product")" id="filterForm">
+                @if (!string.IsNullOrEmpty(Model.SearchKeyword))
+                {
+                    <input type="hidden" name="keyword" value="@Model.SearchKeyword" />
+                }
+                @if (Model.CategoryId.HasValue)
+                {
+                    <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                }
+                @if (Model.BrandId.HasValue)
+                {
+                    <input type="hidden" name="brandId" value="@Model.BrandId" />
+                }
+                @if (!string.IsNullOrEmpty(Model.SortBy))
+                {
+                    <input type="hidden" name="sortBy" value="@Model.SortBy" />
+                }
+
+                <aside class="sidebar-filter" id="sidebarFilter">
+                    <button type="button" class="btn btn-sm btn-close d-lg-none mb-2" onclick="toggleSidebar()"></button>
+
+                    <!-- CATEGORIES -->
+                    @if (Model.Categories != null && Model.Categories.Any())
+                    {
+                        <div class="filter-group">
+                            <h6><i class="fas fa-layer-group me-2"></i>Danh mục</h6>
+                            @foreach (var cat in Model.Categories)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="categoryId" value="@cat.CategoryID"
+                                           id="cat_@cat.CategoryID"
+                                           @(Model.CategoryId == cat.CategoryID ? "checked" : "")
+                                           onchange="this.form.submit()">
+                                    <label class="form-check-label" for="cat_@cat.CategoryID">
+                                        @cat.CategoryName <span style="color:#aaa; font-size:0.8rem;">(@cat.ProductCount)</span>
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <!-- BRANDS -->
+                    @if (Model.Brands != null && Model.Brands.Any())
+                    {
+                        <div class="filter-group">
+                            <h6><i class="fas fa-tag me-2"></i>Thương hiệu</h6>
+                            @foreach (var brand in Model.Brands)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="brandId" value="@brand.BrandID"
+                                           id="brand_@brand.BrandID"
+                                           @(Model.BrandId == brand.BrandID ? "checked" : "")
+                                           onchange="this.form.submit()">
+                                    <label class="form-check-label" for="brand_@brand.BrandID">
+                                        @brand.BrandName <span style="color:#aaa; font-size:0.8rem;">(@brand.ProductCount)</span>
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <!-- PRICE RANGE -->
+                    <div class="filter-group">
+                        <h6><i class="fas fa-dollar-sign me-2"></i>Khoảng giá</h6>
+                        <div class="price-range-inputs row g-2">
+                            <div class="col-6">
+                                <input type="number" name="minPrice" placeholder="Từ" value="@(Model.MinPrice.HasValue ? Model.MinPrice.Value.ToString() : "")" min="0" step="10000">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" name="maxPrice" placeholder="Đến" value="@(Model.MaxPrice.HasValue ? Model.MaxPrice.Value.ToString() : "")" min="0" step="10000">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-sm mt-2 w-100" style="background:var(--primary);color:#fff;border-radius:8px;">
+                            Áp dụng
+                        </button>
+                    </div>
+
+                    <!-- RATING FILTER -->
+                    <div class="filter-group">
+                        <h6><i class="fas fa-star me-2"></i>Đánh giá</h6>
+                        @for (int star = 5; star >= 1; star--)
+                        {
+                            <div class="rating-filter-item">
+                                <input class="form-check-input" type="radio" name="rating" value="@star" id="rating_@star"
+                                       onchange="this.form.submit()">
+                                <label for="rating_@star" class="d-flex align-items-center gap-1 mb-0">
+                                    <span class="star-icons">
+                                        @for (int s = 0; s < star; s++)
+                                        {
+                                            <i class="fas fa-star"></i>
+                                        }
+                                        @for (int s = star; s < 5; s++)
+                                        {
+                                            <i class="far fa-star"></i>
+                                        }
+                                    </span>
+                                    <span style="font-size:0.8rem;color:#888;">trở lên</span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </aside>
+            </form>
+        </div>
+
+        <!-- PRODUCT GRID -->
+        <div class="col-lg-9">
+            <!-- SORT BAR -->
+            <div class="sort-bar">
+                <div class="result-count">
+                    Hiển thị <strong>@Model.Products.Count</strong> / <strong>@Model.Pagination.TotalItems</strong> sản phẩm
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <label for="sortSelect" class="text-nowrap" style="font-size:0.88rem;color:#666;">Sắp xếp:</label>
+                    <select id="sortSelect" class="sort-select" onchange="window.location.href=this.value">
+                        <option value="@Url.Action("Index","Product", new { keyword = Model.SearchKeyword, categoryId = Model.CategoryId, brandId = Model.BrandId, minPrice = Model.MinPrice, maxPrice = Model.MaxPrice, sortBy = "" })" @(string.IsNullOrEmpty(Model.SortBy) ? "selected" : "")>Mới nhất</option>
+                        <option value="@Url.Action("Index","Product", new { keyword = Model.SearchKeyword, categoryId = Model.CategoryId, brandId = Model.BrandId, minPrice = Model.MinPrice, maxPrice = Model.MaxPrice, sortBy = "price-asc" })" @(Model.SortBy == "price-asc" ? "selected" : "")>Giá tăng dần</option>
+                        <option value="@Url.Action("Index","Product", new { keyword = Model.SearchKeyword, categoryId = Model.CategoryId, brandId = Model.BrandId, minPrice = Model.MinPrice, maxPrice = Model.MaxPrice, sortBy = "price-desc" })" @(Model.SortBy == "price-desc" ? "selected" : "")>Giá giảm dần</option>
+                        <option value="@Url.Action("Index","Product", new { keyword = Model.SearchKeyword, categoryId = Model.CategoryId, brandId = Model.BrandId, minPrice = Model.MinPrice, maxPrice = Model.MaxPrice, sortBy = "bestselling" })" @(Model.SortBy == "bestselling" ? "selected" : "")>Bán chạy</option>
+                    </select>
+                </div>
+            </div>
+
+            @if (Model.Products != null && Model.Products.Any())
+            {
+                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-3 g-4">
+                    @foreach (var product in Model.Products)
+                    {
+                        @Html.ProductCard(product)
+                    }
+                </div>
+
+                <!-- PAGINATION -->
+                <div class="mt-4">
+                    @Html.PaginationLinks(Model.Pagination, "Index", "Product")
+                </div>
+            }
+            else
+            {
+                <div class="no-products">
+                    <i class="fas fa-box-open d-block"></i>
+                    <h5>Không tìm thấy sản phẩm</h5>
+                    <p>Hãy thử thay đổi bộ lọc hoặc từ khóa tìm kiếm khác.</p>
+                    <a href="@Url.Action("Index","Product")" class="btn" style="background:var(--primary);color:#fff;border-radius:8px;">
+                        Xem tất cả sản phẩm
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function toggleSidebar() {
+            var sidebar = document.getElementById('sidebarFilter');
+            var overlay = document.getElementById('filterOverlay');
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+        }
+    </script>
+}
