@@ -32,7 +32,6 @@ namespace Web_Badminton.Models
 
         public DateTime UpdatedAt { get; set; }
 
-        [NotMapped]
         public virtual ICollection<Product> Products { get; set; }
 
         public Category()

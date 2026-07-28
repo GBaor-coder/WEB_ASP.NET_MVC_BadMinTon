@@ -15,7 +15,6 @@ namespace Web_Badminton.Models
 
         public string description { get; set; }
 
-        [NotMapped]
         public virtual ICollection<GuideContent> GuideContents { get; set; }
 
         public GuideCategory()
